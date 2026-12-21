@@ -1,6 +1,11 @@
 using System.Text.Json.Serialization;
 
-var builder = WebApplication.CreateBuilder(args);
+var builder = WebApplication.CreateSlimBuilder(args);
+builder.Services.ConfigureHttpJsonOptions(o =>
+{
+    o.SerializerOptions.TypeInfoResolverChain.Insert(0, AppJson.Default);
+    o.SerializerOptions.TypeInfoResolverChain.Insert(1, Gen.GenJson.Default);
+});
 builder.Logging.SetMinimumLevel(LogLevel.Warning);
 var app = builder.Build();
 
@@ -12,9 +17,10 @@ app.MapGet("/health", () => "ok");
 app.MapGet("/report", async () =>
 {
     var pages = await Task.WhenAll(Enumerable.Range(1, 10)
-        .Select(p => client.GetFromJsonAsync<Page>($"/orders?page={p}")));
+        .Select(p => client.GetFromJsonAsync($"/orders?page={p}", AppJson.Default.Page)));
     return Analyze(pages!);
 });
+Gen.Routes.Map(app);
 app.Run($"http://0.0.0.0:{port}");
 
 static Report Analyze(Page?[] pages)
@@ -50,3 +56,8 @@ record Report(
     [property: JsonPropertyName("by_status")] Dictionary<string, int> ByStatus,
     [property: JsonPropertyName("top_customers")] List<Customer> TopCustomers,
     [property: JsonPropertyName("p95_amount_cents")] long P95);
+
+[JsonSerializable(typeof(Page))]
+[JsonSerializable(typeof(Report))]
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
+partial class AppJson : JsonSerializerContext;

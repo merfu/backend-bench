@@ -1,0 +1,9 @@
+FROM maven:3.9-eclipse-temurin-25 AS maven
+FROM ghcr.io/graalvm/native-image-community:25 AS build
+COPY --from=maven /usr/share/maven /opt/maven
+WORKDIR /src
+COPY . .
+RUN /opt/maven/bin/mvn -q -B -Pnative native:compile -DskipTests
+FROM debian:bookworm-slim
+COPY --from=build /src/target/app /app
+ENTRYPOINT ["/app"]

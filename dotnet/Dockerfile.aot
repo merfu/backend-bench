@@ -1,0 +1,9 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+RUN apt-get update && apt-get install -y --no-install-recommends clang zlib1g-dev
+WORKDIR /src
+COPY . .
+RUN dotnet publish -c Release -p:PublishAot=true -o /out && rm -f /out/*.dbg
+FROM mcr.microsoft.com/dotnet/runtime-deps:10.0
+WORKDIR /app
+COPY --from=build /out .
+ENTRYPOINT ["./bench"]

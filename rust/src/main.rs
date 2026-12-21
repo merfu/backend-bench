@@ -1,3 +1,5 @@
+mod modules;
+
 use axum::{Json, Router, extract::State, http::StatusCode, routing::get};
 use futures::future::try_join_all;
 use serde::{Deserialize, Serialize};
@@ -89,6 +91,7 @@ async fn main() {
         .route("/health", get(|| async { "ok" }))
         .route("/report", get(report))
         .with_state(app);
+    let router = modules::routes(router);
     let listener = tokio::net::TcpListener::bind(format!("0.0.0.0:{port}")).await.unwrap();
     axum::serve(listener, router).await.unwrap();
 }

@@ -1,0 +1,162 @@
+using System.Text.Json.Serialization;
+
+namespace Gen;
+
+[JsonSerializable(typeof(M1Request))]
+[JsonSerializable(typeof(M1Quote))]
+[JsonSerializable(typeof(M2Request))]
+[JsonSerializable(typeof(M2Quote))]
+[JsonSerializable(typeof(M3Request))]
+[JsonSerializable(typeof(M3Quote))]
+[JsonSerializable(typeof(M4Request))]
+[JsonSerializable(typeof(M4Quote))]
+[JsonSerializable(typeof(M5Request))]
+[JsonSerializable(typeof(M5Quote))]
+[JsonSerializable(typeof(M6Request))]
+[JsonSerializable(typeof(M6Quote))]
+[JsonSerializable(typeof(M7Request))]
+[JsonSerializable(typeof(M7Quote))]
+[JsonSerializable(typeof(M8Request))]
+[JsonSerializable(typeof(M8Quote))]
+[JsonSerializable(typeof(M9Request))]
+[JsonSerializable(typeof(M9Quote))]
+[JsonSerializable(typeof(M10Request))]
+[JsonSerializable(typeof(M10Quote))]
+[JsonSerializable(typeof(M11Request))]
+[JsonSerializable(typeof(M11Quote))]
+[JsonSerializable(typeof(M12Request))]
+[JsonSerializable(typeof(M12Quote))]
+[JsonSerializable(typeof(M13Request))]
+[JsonSerializable(typeof(M13Quote))]
+[JsonSerializable(typeof(M14Request))]
+[JsonSerializable(typeof(M14Quote))]
+[JsonSerializable(typeof(M15Request))]
+[JsonSerializable(typeof(M15Quote))]
+[JsonSerializable(typeof(M16Request))]
+[JsonSerializable(typeof(M16Quote))]
+[JsonSerializable(typeof(M17Request))]
+[JsonSerializable(typeof(M17Quote))]
+[JsonSerializable(typeof(M18Request))]
+[JsonSerializable(typeof(M18Quote))]
+[JsonSerializable(typeof(M19Request))]
+[JsonSerializable(typeof(M19Quote))]
+[JsonSerializable(typeof(M20Request))]
+[JsonSerializable(typeof(M20Quote))]
+[JsonSerializable(typeof(M21Request))]
+[JsonSerializable(typeof(M21Quote))]
+[JsonSerializable(typeof(M22Request))]
+[JsonSerializable(typeof(M22Quote))]
+[JsonSerializable(typeof(M23Request))]
+[JsonSerializable(typeof(M23Quote))]
+[JsonSerializable(typeof(M24Request))]
+[JsonSerializable(typeof(M24Quote))]
+[JsonSerializable(typeof(M25Request))]
+[JsonSerializable(typeof(M25Quote))]
+[JsonSerializable(typeof(M26Request))]
+[JsonSerializable(typeof(M26Quote))]
+[JsonSerializable(typeof(M27Request))]
+[JsonSerializable(typeof(M27Quote))]
+[JsonSerializable(typeof(M28Request))]
+[JsonSerializable(typeof(M28Quote))]
+[JsonSerializable(typeof(M29Request))]
+[JsonSerializable(typeof(M29Quote))]
+[JsonSerializable(typeof(M30Request))]
+[JsonSerializable(typeof(M30Quote))]
+[JsonSerializable(typeof(M31Request))]
+[JsonSerializable(typeof(M31Quote))]
+[JsonSerializable(typeof(M32Request))]
+[JsonSerializable(typeof(M32Quote))]
+[JsonSerializable(typeof(M33Request))]
+[JsonSerializable(typeof(M33Quote))]
+[JsonSerializable(typeof(M34Request))]
+[JsonSerializable(typeof(M34Quote))]
+[JsonSerializable(typeof(M35Request))]
+[JsonSerializable(typeof(M35Quote))]
+[JsonSerializable(typeof(M36Request))]
+[JsonSerializable(typeof(M36Quote))]
+[JsonSerializable(typeof(M37Request))]
+[JsonSerializable(typeof(M37Quote))]
+[JsonSerializable(typeof(M38Request))]
+[JsonSerializable(typeof(M38Quote))]
+[JsonSerializable(typeof(M39Request))]
+[JsonSerializable(typeof(M39Quote))]
+[JsonSerializable(typeof(M40Request))]
+[JsonSerializable(typeof(M40Quote))]
+[JsonSerializable(typeof(M41Request))]
+[JsonSerializable(typeof(M41Quote))]
+[JsonSerializable(typeof(M42Request))]
+[JsonSerializable(typeof(M42Quote))]
+[JsonSerializable(typeof(M43Request))]
+[JsonSerializable(typeof(M43Quote))]
+[JsonSerializable(typeof(M44Request))]
+[JsonSerializable(typeof(M44Quote))]
+[JsonSerializable(typeof(M45Request))]
+[JsonSerializable(typeof(M45Quote))]
+[JsonSerializable(typeof(M46Request))]
+[JsonSerializable(typeof(M46Quote))]
+[JsonSerializable(typeof(M47Request))]
+[JsonSerializable(typeof(M47Quote))]
+[JsonSerializable(typeof(M48Request))]
+[JsonSerializable(typeof(M48Quote))]
+[JsonSerializable(typeof(M49Request))]
+[JsonSerializable(typeof(M49Quote))]
+[JsonSerializable(typeof(M50Request))]
+[JsonSerializable(typeof(M50Quote))]
+public partial class GenJson : JsonSerializerContext;
+
+public static class Routes
+{
+    public static void Map(WebApplication app)
+    {
+        M1.Map(app);
+        M2.Map(app);
+        M3.Map(app);
+        M4.Map(app);
+        M5.Map(app);
+        M6.Map(app);
+        M7.Map(app);
+        M8.Map(app);
+        M9.Map(app);
+        M10.Map(app);
+        M11.Map(app);
+        M12.Map(app);
+        M13.Map(app);
+        M14.Map(app);
+        M15.Map(app);
+        M16.Map(app);
+        M17.Map(app);
+        M18.Map(app);
+        M19.Map(app);
+        M20.Map(app);
+        M21.Map(app);
+        M22.Map(app);
+        M23.Map(app);
+        M24.Map(app);
+        M25.Map(app);
+        M26.Map(app);
+        M27.Map(app);
+        M28.Map(app);
+        M29.Map(app);
+        M30.Map(app);
+        M31.Map(app);
+        M32.Map(app);
+        M33.Map(app);
+        M34.Map(app);
+        M35.Map(app);
+        M36.Map(app);
+        M37.Map(app);
+        M38.Map(app);
+        M39.Map(app);
+        M40.Map(app);
+        M41.Map(app);
+        M42.Map(app);
+        M43.Map(app);
+        M44.Map(app);
+        M45.Map(app);
+        M46.Map(app);
+        M47.Map(app);
+        M48.Map(app);
+        M49.Map(app);
+        M50.Map(app);
+    }
+}

@@ -1,0 +1,9 @@
+FROM oven/bun:1-slim AS build
+WORKDIR /app
+COPY package*.json ./
+RUN bun install --production
+FROM oven/bun:1-slim
+WORKDIR /app
+COPY --from=build /app/node_modules ./node_modules
+COPY . .
+CMD ["bun", "bun.ts"]

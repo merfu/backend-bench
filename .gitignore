@@ -1,4 +1,6 @@
 target/
 bin/
 obj/
+build/
+node_modules/
 __pycache__/

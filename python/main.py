@@ -8,6 +8,8 @@ import orjson
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import PlainTextResponse, Response
 
+from gen import ROUTERS
+
 UPSTREAM = os.getenv("UPSTREAM_URL", "http://localhost:9000")
 
 
@@ -20,6 +22,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
+for router in ROUTERS:
+    app.include_router(router)
 
 
 def analyze(pages):

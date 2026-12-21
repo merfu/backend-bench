@@ -5,6 +5,7 @@ import java.net.http.HttpClient;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.stream.IntStream;
+import org.springframework.aot.hint.annotation.RegisterReflectionForBinding;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestClient;
 
 @SpringBootApplication
+@RegisterReflectionForBinding({App.Order.class, App.Page.class, App.Customer.class, App.Report.class})
 @RestController
 public class App {
     record Order(String customer, String category, String status, @JsonProperty("amount_cents") long amountCents) {}

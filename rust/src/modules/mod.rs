@@ -1,0 +1,106 @@
+mod m1;
+mod m2;
+mod m3;
+mod m4;
+mod m5;
+mod m6;
+mod m7;
+mod m8;
+mod m9;
+mod m10;
+mod m11;
+mod m12;
+mod m13;
+mod m14;
+mod m15;
+mod m16;
+mod m17;
+mod m18;
+mod m19;
+mod m20;
+mod m21;
+mod m22;
+mod m23;
+mod m24;
+mod m25;
+mod m26;
+mod m27;
+mod m28;
+mod m29;
+mod m30;
+mod m31;
+mod m32;
+mod m33;
+mod m34;
+mod m35;
+mod m36;
+mod m37;
+mod m38;
+mod m39;
+mod m40;
+mod m41;
+mod m42;
+mod m43;
+mod m44;
+mod m45;
+mod m46;
+mod m47;
+mod m48;
+mod m49;
+mod m50;
+
+use axum::{Router, routing::post};
+
+pub fn routes<S: Clone + Send + Sync + 'static>(router: Router<S>) -> Router<S> {
+    router
+        .route("/m1/quote", post(m1::quote))
+        .route("/m2/quote", post(m2::quote))
+        .route("/m3/quote", post(m3::quote))
+        .route("/m4/quote", post(m4::quote))
+        .route("/m5/quote", post(m5::quote))
+        .route("/m6/quote", post(m6::quote))
+        .route("/m7/quote", post(m7::quote))
+        .route("/m8/quote", post(m8::quote))
+        .route("/m9/quote", post(m9::quote))
+        .route("/m10/quote", post(m10::quote))
+        .route("/m11/quote", post(m11::quote))
+        .route("/m12/quote", post(m12::quote))
+        .route("/m13/quote", post(m13::quote))
+        .route("/m14/quote", post(m14::quote))
+        .route("/m15/quote", post(m15::quote))
+        .route("/m16/quote", post(m16::quote))
+        .route("/m17/quote", post(m17::quote))
+        .route("/m18/quote", post(m18::quote))
+        .route("/m19/quote", post(m19::quote))
+        .route("/m20/quote", post(m20::quote))
+        .route("/m21/quote", post(m21::quote))
+        .route("/m22/quote", post(m22::quote))
+        .route("/m23/quote", post(m23::quote))
+        .route("/m24/quote", post(m24::quote))
+        .route("/m25/quote", post(m25::quote))
+        .route("/m26/quote", post(m26::quote))
+        .route("/m27/quote", post(m27::quote))
+        .route("/m28/quote", post(m28::quote))
+        .route("/m29/quote", post(m29::quote))
+        .route("/m30/quote", post(m30::quote))
+        .route("/m31/quote", post(m31::quote))
+        .route("/m32/quote", post(m32::quote))
+        .route("/m33/quote", post(m33::quote))
+        .route("/m34/quote", post(m34::quote))
+        .route("/m35/quote", post(m35::quote))
+        .route("/m36/quote", post(m36::quote))
+        .route("/m37/quote", post(m37::quote))
+        .route("/m38/quote", post(m38::quote))
+        .route("/m39/quote", post(m39::quote))
+        .route("/m40/quote", post(m40::quote))
+        .route("/m41/quote", post(m41::quote))
+        .route("/m42/quote", post(m42::quote))
+        .route("/m43/quote", post(m43::quote))
+        .route("/m44/quote", post(m44::quote))
+        .route("/m45/quote", post(m45::quote))
+        .route("/m46/quote", post(m46::quote))
+        .route("/m47/quote", post(m47::quote))
+        .route("/m48/quote", post(m48::quote))
+        .route("/m49/quote", post(m49::quote))
+        .route("/m50/quote", post(m50::quote))
+}

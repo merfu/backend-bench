@@ -1,10 +1,13 @@
 # backend-bench
 
-Derselbe Backend-Service in Rust (axum), Go (net/http), Python (FastAPI), Java 25 (Spring Boot 4) und .NET 10
-(Minimal API). `GET /report` laedt 10 Seiten parallel von einer lokalen Mock-API (5000 Bestellungen) und wertet sie aus.
+Derselbe Backend-Service in 10 Varianten: Rust (axum), Go (net/http), Python (FastAPI), TypeScript (Hono auf Node und
+Bun), Java 25 (Spring Boot 4, JVM und GraalVM Native), Kotlin (Ktor), .NET 10 (JIT und Native AOT).
 
-**Ausfuehren:** GitHub -> Actions -> benchmark -> Run workflow. Lokal ist nichts zu installieren.
-Ergebnisse landen in der Job-Zusammenfassung und in `results/RESULTS.md`.
+- `GET /report`: 10 Seiten parallel von einer lokalen Mock-API laden (5000 Bestellungen) und auswerten.
+- `POST /m1..m50/quote`: generierte Fachmodule (`gen.py`), damit jede Codebasis rund 10k Zeilen hat.
 
-**Einordnung:** Gemessen wird dieser eine Workload (I/O-Fan-out plus JSON-Parsing und Aggregation) auf einem
-geteilten GitHub-Runner. Unterschiede von wenigen Prozent sind Rauschen.
+**Ausfuehren:** GitHub -> Actions -> benchmark -> Run workflow. `smoke` laeuft bei jedem Push und prueft nur Build und
+identische Ergebnisse. Ergebnisse samt Rating stehen in `results/RESULTS.md`.
+
+**Einordnung:** Ein einzelner Workload auf einem geteilten GitHub-Runner; wenige Prozent Unterschied sind Rauschen.
+Unter Last wird nur `/report` gemessen, die Module wirken auf Build, Start und Speicher.
