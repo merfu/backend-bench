@@ -9,16 +9,29 @@ VARIANTS = {
     "python": ("python", "Dockerfile", (".py",)),
     "ts-node": ("typescript", "Dockerfile", (".ts",)),
     "ts-bun": ("typescript", "Dockerfile.bun", (".ts",)),
-    "java": ("java", "Dockerfile", (".java",)),
-    "java-native": ("java", "Dockerfile.native", (".java",)),
+    "spring-jdk": ("spring", "Dockerfile", (".java",)),
+    "spring-aot": ("spring", "Dockerfile.aot", (".java",)),
     "kotlin": ("kotlin", "Dockerfile", (".kt",)),
     "dotnet": ("dotnet", "Dockerfile", (".cs",)),
     "dotnet-aot": ("dotnet", "Dockerfile.aot", (".cs",)),
 }
-SMOKE = "--smoke" in sys.argv
+# Nur auf Anforderung (DIAG=...): Name -> (Basisvariante, Dockerfile, Argumente fuer den Container)
+EXPERIMENTS = {
+    "spring-aot-gclog": ("spring-aot", "Dockerfile.aot", ["-XX:+PrintGC"]),
+    "spring-aot-xmn": ("spring-aot", "Dockerfile.aot", ["-Xmn256m", "-XX:+PrintGC"]),
+    "spring-aot-g1": ("spring-aot", "Dockerfile.aot-g1", ["-XX:+PrintGC"]),
+}
+DIAG = [n for n in os.getenv("DIAG", "").split(",") if n]
+RUN_ARGS = {}
+if DIAG:
+    for n, (base, dockerfile, args) in EXPERIMENTS.items():
+        VARIANTS[n] = (VARIANTS[base][0], dockerfile, VARIANTS[base][2])
+        RUN_ARGS[n] = args
+    VARIANTS = {n: VARIANTS[n] for n in DIAG}
+SMOKE = "--smoke" in sys.argv or bool(DIAG)
 ROUNDS = 1 if SMOKE else int(os.getenv("ROUNDS", "3"))
-WARMUP = 5 if SMOKE else int(os.getenv("WARMUP", "20"))
-DURATION = 5 if SMOKE else int(os.getenv("DURATION", "20"))
+WARMUP = 20 if DIAG else 5 if SMOKE else int(os.getenv("WARMUP", "20"))
+DURATION = 20 if DIAG else 5 if SMOKE else int(os.getenv("DURATION", "20"))
 COLD_RUNS = 1 if SMOKE else int(os.getenv("COLD_RUNS", "5"))
 FIRST = 5  # Sekunden direkt nach dem Start (JIT noch kalt)
 CONCURRENCY = int(os.getenv("CONCURRENCY", "32"))
@@ -61,7 +74,7 @@ def start(name, path="/health", cpus="2", mem="1g"):
     sh("docker", "rm", "-f", "svc", check=False)
     t0 = time.perf_counter()
     sh("docker", "run", "-d", "--name", "svc", "--network", "bench", "-p", "8080:8080", "--cpus", cpus,
-       "--cpuset-cpus", SVC_SET, "--memory", mem, "-e", "UPSTREAM_URL=http://mock:9000", f"bench-{name}")
+       "--cpuset-cpus", SVC_SET, "--memory", mem, "-e", "UPSTREAM_URL=http://mock:9000", f"bench-{name}", *RUN_ARGS.get(name, []))
     while time.perf_counter() - t0 < 120:
         try:
             call(path)
@@ -121,8 +134,22 @@ def measure(name):
     t.join()
     codes = r["statusCodeDistribution"]
     ok = codes.get("200", 0)
-    m.update(rps=r["summary"]["requestsPerSec"], p50=r["latencyPercentiles"]["p50"] * 1000,
-             p99=r["latencyPercentiles"]["p99"] * 1000, errors=sum(codes.values()) - ok,
+    errors = sum(codes.values()) - ok
+    if errors or DIAG:
+        logs = sh("docker", "logs", "svc", check=False).splitlines() + \
+            subprocess.run(["docker", "logs", "svc"], capture_output=True, text=True).stderr.splitlines()
+        seen = {}
+        for line in logs:
+            key = re.sub(r"[\d.]+", "N", line)[:200]
+            seen[key] = (seen.get(key, (0, line))[0] + 1, line[:300])
+        common = sorted(seen.values(), reverse=True)[:12]
+        net = pathlib.Path(f"/proc/{sh('docker', 'inspect', '--format', '{{.State.Pid}}', 'svc')}/net/sockstat")
+        annotate("warning", f"diag {name}", f"fehler={errors} ok={ok} status={codes}\n{r.get('errorDistribution')}\n"
+                 + (net.read_text() if net.exists() else "") + "\n".join(f"{c}x {l}" for c, l in common)
+                 + "\nletzte Zeilen:\n" + "\n".join(logs[-8:]))
+    # nur erfolgreiche Antworten zaehlen als Durchsatz
+    m.update(rps=r["summary"]["requestsPerSec"] * ok / max(sum(codes.values()), 1), p50=r["latencyPercentiles"]["p50"] * 1000,
+             p99=r["latencyPercentiles"]["p99"] * 1000, errors=errors,
              # CPU-Zeit je Request ist unabhaengig davon, wie lange der oha-Container zum Starten braucht
              cpu_ms=cpu * 1000 / max(ok, 1), cores=cpu / min(wall, DURATION),
              ram_avg=statistics.mean(samples), ram_peak=max(samples))
@@ -168,6 +195,46 @@ def rate(med):
         lines += ["", f"## {scenario}", "", "Gewichte: " + ", ".join(f"{k} {w}%" for k, w in weights.items()), ""]
         lines += table(["Variante", "Punkte"], [[n, f"{score[n]:.0f}"] for n in ranking])
     return lines
+
+
+def header():
+    return (f"{ROUNDS} Runden, je {FIRST}+{WARMUP}s Warmup und {DURATION}s Messung, {CONCURRENCY} parallele Clients, "
+            f"Mock-Latenz {DELAY}ms, Service: 2 CPUs / 1 GiB, Host: {CPUS} CPUs. Mediane.")
+
+
+def report(med, runs, intro, failed):
+    errors = {n: sum(r["errors"] for r in runs[n]) for n in med}
+    out = ["# Benchmark-Ergebnisse" + (" (Smoke-Test, Zahlen nicht belastbar)" if SMOKE else ""), "", intro,
+           "", "## Last (sortiert nach Req/s)", ""]
+    out += table(["Variante", "Req/s", f"Req/s erste {FIRST}s", "p50 ms", "p99 ms", "CPU ms/Req", "CPU Kerne",
+                  "RAM idle MiB", "RAM Mittel", "RAM Spitze", "Fehler"],
+                 [[n, f"{med[n]['rps']:.0f}", f"{med[n]['first_rps']:.0f}", f"{med[n]['p50']:.1f}",
+                   f"{med[n]['p99']:.1f}", f"{med[n]['cpu_ms']:.2f}", f"{med[n]['cores']:.2f}",
+                   f"{med[n]['ram_idle']:.0f}", f"{med[n]['ram_avg']:.0f}", f"{med[n]['ram_peak']:.0f}",
+                   str(errors[n])] for n in sorted(med, key=lambda n: -med[n]["rps"])])
+    out += ["", "## Start, Kaltstart, Build (sortiert nach Kaltstart)", ""]
+    out += table(["Variante", "Kaltstart 1 vCPU ms", "Start ms", "RAM nach Kaltstart MiB", "Image MB", "Build s",
+                  "Codezeilen"],
+                 [[n, f"{med[n]['cold']:.0f}", f"{med[n]['start']:.0f}", f"{med[n]['ram_cold']:.0f}",
+                   f"{med[n]['image']:.0f}", f"{med[n]['build']:.0f}", str(med[n]["loc"])]
+                  for n in sorted(med, key=lambda n: med[n]["cold"])])
+    out += rate(med)
+    bad = [n for n in med if errors[n]]
+    if bad:
+        out += ["", "**Achtung, Fehler unter Last (Werte nur eingeschraenkt vergleichbar):** " + ", ".join(bad)]
+    if failed:
+        out += ["", "**Fehlgeschlagen:** " + ", ".join(failed)]
+    return out
+
+
+def update_readme(out):
+    readme = pathlib.Path("README.md")
+    start, end = "<!-- results:start -->", "<!-- results:end -->"
+    text = readme.read_text()
+    head = text.split(start)[0].rstrip()
+    tail = text.split(end)[1] if end in text else "\n"
+    body = "\n".join("#" + line if line.startswith("#") else line for line in out)
+    readme.write_text(f"{head}\n\n{start}\n{body}\n{end}{tail}")
 
 
 def main():
@@ -233,29 +300,15 @@ def main():
                "image": size[n], "build": build[n], "loc": lines_of_code[n]} for n in colds}
     if not med:
         sys.exit("keine Variante messbar")
-    order = sorted(med, key=lambda n: -med[n]["rps"])
-    out = ["# Benchmark-Ergebnisse" + (" (Smoke-Test, Zahlen nicht belastbar)" if SMOKE else ""), "",
-           f"{ROUNDS} Runden, je {FIRST}+{WARMUP}s Warmup und {DURATION}s Messung, {CONCURRENCY} parallele Clients, "
-           f"Mock-Latenz {DELAY}ms, Service: 2 CPUs / 1 GiB, Host: {CPUS} CPUs. Mediane.", "", "## Last", ""]
-    out += table(["Variante", "Req/s", f"Req/s erste {FIRST}s", "p50 ms", "p99 ms", "CPU ms/Req", "CPU Kerne",
-                  "RAM idle MiB", "RAM Mittel", "RAM Spitze", "Fehler"],
-                 [[n, f"{med[n]['rps']:.0f}", f"{med[n]['first_rps']:.0f}", f"{med[n]['p50']:.1f}",
-                   f"{med[n]['p99']:.1f}", f"{med[n]['cpu_ms']:.2f}", f"{med[n]['cores']:.2f}",
-                   f"{med[n]['ram_idle']:.0f}", f"{med[n]['ram_avg']:.0f}", f"{med[n]['ram_peak']:.0f}",
-                   str(sum(r["errors"] for r in runs[n]))] for n in order])
-    out += ["", "## Start, Kaltstart, Build", ""]
-    out += table(["Variante", "Start ms", "Kaltstart 1 vCPU ms", "RAM nach Kaltstart MiB", "Image MB", "Build s",
-                  "Codezeilen"],
-                 [[n, f"{med[n]['start']:.0f}", f"{med[n]['cold']:.0f}", f"{med[n]['ram_cold']:.0f}",
-                   f"{med[n]['image']:.0f}", f"{med[n]['build']:.0f}", str(med[n]["loc"])] for n in order])
-    out += rate(med)
-    if failed:
-        out += ["", "**Fehlgeschlagen:** " + ", ".join(failed)]
+    out = report(med, runs, header(), failed)
     os.makedirs("results", exist_ok=True)
     name = "SMOKE" if SMOKE else "RESULTS"
     pathlib.Path(f"results/{name}.md").write_text("\n".join(out) + "\n")
     pathlib.Path(f"results/{name.lower()}.json").write_text(json.dumps({"median": med, "runs": runs}, indent=2))
+    if not SMOKE:
+        update_readme(out)
     print("\n".join(out))
+    order = sorted(med, key=lambda n: -med[n]["rps"])
     annotate("notice", "uebersicht", "\n".join(
         f"{n}: rps={med[n]['rps']:.0f} cpu={med[n]['cpu_ms']:.2f} ram={med[n]['ram_peak']:.0f} "
         f"cold={med[n]['cold']:.0f} loc={med[n]['loc']}" for n in order))
@@ -264,4 +317,10 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--render" in sys.argv:  # Bericht aus results/results.json neu erzeugen, ohne zu messen
+        data = json.loads(pathlib.Path("results/results.json").read_text())
+        out = report(data["median"], data["runs"], header(), {})
+        pathlib.Path("results/RESULTS.md").write_text("\n".join(out) + "\n")
+        update_readme(out)
+    else:
+        main()

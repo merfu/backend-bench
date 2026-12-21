@@ -452,7 +452,7 @@ public static class M{i}
 """
 
 
-for d in ["rust/src/modules", "python/gen", "typescript/gen", "java/src/main/java/bench/gen",
+for d in ["rust/src/modules", "python/gen", "typescript/gen", "spring/src/main/java/bench/gen",
           "kotlin/src/main/kotlin/bench/gen", "dotnet/Gen"]:
     shutil.rmtree(root / d, ignore_errors=True)
 ids = range(1, MODULES + 1)
@@ -462,7 +462,7 @@ for i in ids:
     out(f"rust/src/modules/m{i}.rs", rust(i, r))
     out(f"python/gen/m{i}.py", python(i, r))
     out(f"typescript/gen/m{i}.ts", typescript(i, r))
-    out(f"java/src/main/java/bench/gen/M{i}.java", java(i, r))
+    out(f"spring/src/main/java/bench/gen/M{i}.java", java(i, r))
     out(f"kotlin/src/main/kotlin/bench/gen/M{i}.kt", kotlin(i, r))
     out(f"dotnet/Gen/M{i}.cs", csharp(i, r))
 

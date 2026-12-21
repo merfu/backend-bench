@@ -1,0 +1,16 @@
+name: diag
+on:
+  workflow_dispatch:
+    inputs:
+      variants:
+        description: Varianten, durch Komma getrennt
+        default: ts-bun,spring-jdk,spring-aot-gclog,spring-aot-xmn,spring-aot-g1
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 bench.py
+        env:
+          DIAG: ${{ inputs.variants }}

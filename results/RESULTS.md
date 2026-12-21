@@ -1,8 +1,8 @@
 # Benchmark-Ergebnisse
 
-3 Runden, je 5+20s Warmup und 20s Messung, 32 parallele Clients, Mock-Latenz 5ms, Service: 2 CPUs / 1 GiB, Host: 4 CPUs. Mediane.
+3 Runden, je 5+20s Warmup und 20s Messung, 32 parallele Clients, Mock-Latenz 5ms, Service: 2 CPUs / 1 GiB, Host: 2 CPUs. Mediane.
 
-## Last
+## Last (sortiert nach Req/s)
 
 | Variante | Req/s | Req/s erste 5s | p50 ms | p99 ms | CPU ms/Req | CPU Kerne | RAM idle MiB | RAM Mittel | RAM Spitze | Fehler |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -11,26 +11,26 @@
 | ts-node | 188 | 152 | 171.0 | 222.7 | 10.82 | 2.01 | 139 | 306 | 311 | 0 |
 | dotnet-aot | 187 | 183 | 165.9 | 265.6 | 10.79 | 2.00 | 15 | 81 | 97 | 0 |
 | go | 170 | 172 | 184.7 | 382.0 | 11.85 | 2.00 | 2 | 37 | 49 | 0 |
-| java | 163 | 37 | 195.2 | 343.4 | 12.44 | 2.01 | 154 | 704 | 746 | 0 |
+| spring-jdk | 163 | 37 | 195.2 | 343.4 | 12.44 | 2.01 | 154 | 704 | 746 | 0 |
 | ts-bun | 54 | 492 | 452.1 | 1593.4 | 62.00 | 2.02 | 16 | 44 | 56 | 1238 |
 | kotlin | 43 | 32 | 746.0 | 1167.7 | 49.00 | 2.02 | 100 | 510 | 514 | 0 |
 | python | 37 | 13 | 779.4 | 2452.2 | 56.60 | 2.03 | 122 | 226 | 227 | 0 |
-| java-native | 30 | 32 | 1071.1 | 1654.0 | 63.86 | 1.82 | 37 | 137 | 175 | 0 |
+| spring-aot | 30 | 32 | 1071.1 | 1654.0 | 63.86 | 1.82 | 37 | 137 | 175 | 0 |
 
-## Start, Kaltstart, Build
+## Start, Kaltstart, Build (sortiert nach Kaltstart)
 
-| Variante | Start ms | Kaltstart 1 vCPU ms | RAM nach Kaltstart MiB | Image MB | Build s | Codezeilen |
+| Variante | Kaltstart 1 vCPU ms | Start ms | RAM nach Kaltstart MiB | Image MB | Build s | Codezeilen |
 |---|--:|--:|--:|--:|--:|--:|
-| rust | 189 | 200 | 3 | 29 | 72 | 9842 |
-| dotnet | 783 | 900 | 27 | 98 | 14 | 11616 |
-| ts-node | 925 | 1662 | 148 | 82 | 2 | 10070 |
-| dotnet-aot | 261 | 268 | 20 | 55 | 73 | 11616 |
-| go | 200 | 214 | 5 | 4 | 16 | 9750 |
-| java | 4882 | 10419 | 152 | 136 | 18 | 9372 |
-| ts-bun | 294 | 298 | 21 | 116 | 1 | 10070 |
-| kotlin | 1573 | 3614 | 109 | 149 | 69 | 9337 |
-| python | 1427 | 2520 | 126 | 61 | 9 | 6805 |
-| java-native | 294 | 367 | 62 | 61 | 261 | 9372 |
+| rust | 200 | 189 | 3 | 29 | 72 | 9842 |
+| go | 214 | 200 | 5 | 4 | 16 | 9750 |
+| dotnet-aot | 268 | 261 | 20 | 55 | 73 | 11616 |
+| ts-bun | 298 | 294 | 21 | 116 | 1 | 10070 |
+| spring-aot | 367 | 294 | 62 | 61 | 261 | 9372 |
+| dotnet | 900 | 783 | 27 | 98 | 14 | 11616 |
+| ts-node | 1662 | 925 | 148 | 82 | 2 | 10070 |
+| python | 2520 | 1427 | 126 | 61 | 9 | 6805 |
+| kotlin | 3614 | 1573 | 109 | 149 | 69 | 9337 |
+| spring-jdk | 10419 | 4882 | 152 | 136 | 18 | 9372 |
 
 ## K8s ohne Autoscaling
 
@@ -43,9 +43,9 @@ Gewichte: rps 35%, p99 25%, cpu_ms 20%, ram_peak 20%
 | go | 50 |
 | dotnet-aot | 46 |
 | ts-node | 41 |
-| java | 31 |
+| spring-jdk | 31 |
 | ts-bun | 25 |
-| java-native | 11 |
+| spring-aot | 11 |
 | python | 10 |
 | kotlin | 10 |
 
@@ -61,8 +61,8 @@ Gewichte: start 25%, cpu_ms 25%, ram_peak 20%, rps 15%, first_rps 10%, image 5%
 | ts-bun | 47 |
 | dotnet | 40 |
 | ts-node | 29 |
-| java-native | 25 |
-| java | 18 |
+| spring-aot | 25 |
+| spring-jdk | 18 |
 | python | 12 |
 | kotlin | 10 |
 
@@ -76,9 +76,11 @@ Gewichte: cold 50%, ram_cold 20%, image 15%, cpu_ms 15%
 | go | 81 |
 | dotnet-aot | 48 |
 | ts-bun | 38 |
-| java-native | 30 |
+| spring-aot | 30 |
 | dotnet | 23 |
 | ts-node | 14 |
-| java | 7 |
+| spring-jdk | 7 |
 | python | 7 |
 | kotlin | 5 |
+
+**Achtung, Fehler unter Last (Werte nur eingeschraenkt vergleichbar):** ts-bun

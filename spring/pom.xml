@@ -10,7 +10,7 @@
   <groupId>bench</groupId>
   <artifactId>bench</artifactId>
   <version>1.0</version>
-  <properties><java.version>25</java.version></properties>
+  <properties><java.version>25</java.version><native.gc>--gc=serial</native.gc></properties>
   <dependencies>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-webmvc</artifactId></dependency>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-restclient</artifactId></dependency>
@@ -18,7 +18,7 @@
   <build>
     <finalName>app</finalName>
     <plugins>
-      <plugin><groupId>org.graalvm.buildtools</groupId><artifactId>native-maven-plugin</artifactId><configuration><imageName>app</imageName></configuration></plugin>
+      <plugin><groupId>org.graalvm.buildtools</groupId><artifactId>native-maven-plugin</artifactId><configuration><imageName>app</imageName><buildArgs><buildArg>${native.gc}</buildArg></buildArgs></configuration></plugin>
       <plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin>
     </plugins>
   </build>
