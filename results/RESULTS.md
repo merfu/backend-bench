@@ -6,31 +6,43 @@
 
 | Variante | Req/s | Req/s erste 5s | p50 ms | p99 ms | CPU ms/Req | CPU Kerne | RAM idle MiB | RAM Mittel | RAM Spitze | Fehler |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| rust | 428 | 427 | 73.5 | 127.2 | 4.61 | 1.97 | 1 | 55 | 59 | 0 |
-| dotnet | 268 | 62 | 109.2 | 195.9 | 7.46 | 1.99 | 25 | 110 | 125 | 0 |
-| ts-node | 188 | 152 | 171.0 | 222.7 | 10.82 | 2.01 | 139 | 306 | 311 | 0 |
-| dotnet-aot | 187 | 183 | 165.9 | 265.6 | 10.79 | 2.00 | 15 | 81 | 97 | 0 |
-| go | 170 | 172 | 184.7 | 382.0 | 11.85 | 2.00 | 2 | 37 | 49 | 0 |
-| spring-jdk | 163 | 37 | 195.2 | 343.4 | 12.44 | 2.01 | 154 | 704 | 746 | 0 |
-| ts-bun | 54 | 492 | 452.1 | 1593.4 | 62.00 | 2.02 | 16 | 44 | 56 | 1238 |
-| kotlin | 43 | 32 | 746.0 | 1167.7 | 49.00 | 2.02 | 100 | 510 | 514 | 0 |
-| python | 37 | 13 | 779.4 | 2452.2 | 56.60 | 2.03 | 122 | 226 | 227 | 0 |
-| spring-aot | 30 | 32 | 1071.1 | 1654.0 | 63.86 | 1.82 | 37 | 137 | 175 | 0 |
+| ts-bun | 754 | 711 | 42.3 | 64.2 | 2.41 | 1.83 | 21 | 87 | 95 | 0 |
+| rust | 666 | 663 | 47.0 | 81.3 | 2.85 | 1.89 | 1 | 55 | 62 | 0 |
+| quarkus-jdk | 627 | 262 | 51.8 | 85.1 | 2.95 | 1.84 | 76 | 835 | 852 | 0 |
+| dotnet | 598 | 122 | 52.4 | 91.1 | 3.06 | 1.83 | 25 | 111 | 133 | 0 |
+| ts-deno | 524 | 494 | 76.6 | 109.6 | 3.49 | 1.85 | 43 | 240 | 257 | 0 |
+| dotnet-aot | 429 | 409 | 71.4 | 120.7 | 4.49 | 1.92 | 15 | 90 | 101 | 0 |
+| spring-jdk | 413 | 159 | 76.6 | 132.7 | 4.72 | 1.94 | 153 | 897 | 940 | 0 |
+| ts-node | 385 | 329 | 78.9 | 112.2 | 5.18 | 1.99 | 139 | 335 | 341 | 0 |
+| go | 380 | 384 | 79.9 | 188.4 | 5.22 | 1.98 | 2 | 37 | 51 | 0 |
+| scala | 255 | 76 | 127.8 | 205.9 | 7.57 | 1.92 | 145 | 934 | 938 | 0 |
+| elixir | 154 | 154 | 208.6 | 308.2 | 12.84 | 1.99 | 118 | 388 | 450 | 0 |
+| quarkus-aot | 152 | 193 | 205.9 | 398.1 | 8.80 | 1.32 | 6 | 43 | 74 | 0 |
+| swift | 138 | 137 | 230.7 | 306.8 | 14.64 | 2.00 | 4 | 91 | 94 | 0 |
+| python | 92 | 21 | 317.6 | 822.4 | 22.41 | 2.02 | 121 | 206 | 208 | 0 |
+| spring-aot | 72 | 74 | 453.1 | 742.1 | 23.24 | 1.64 | 37 | 115 | 166 | 0 |
+| kotlin | 0 | 88 | 202.5 | 329.1 | 40377.29 | 2.02 | 81 | 500 | 500 | 9366 |
 
 ## Start, Kaltstart, Build (sortiert nach Kaltstart)
 
 | Variante | Kaltstart 1 vCPU ms | Start ms | RAM nach Kaltstart MiB | Image MB | Build s | Codezeilen |
 |---|--:|--:|--:|--:|--:|--:|
-| rust | 200 | 189 | 3 | 29 | 72 | 9842 |
-| go | 214 | 200 | 5 | 4 | 16 | 9750 |
-| dotnet-aot | 268 | 261 | 20 | 55 | 73 | 11616 |
-| ts-bun | 298 | 294 | 21 | 116 | 1 | 10070 |
-| spring-aot | 367 | 294 | 62 | 61 | 261 | 9372 |
-| dotnet | 900 | 783 | 27 | 98 | 14 | 11616 |
-| ts-node | 1662 | 925 | 148 | 82 | 2 | 10070 |
-| python | 2520 | 1427 | 126 | 61 | 9 | 6805 |
-| kotlin | 3614 | 1573 | 109 | 149 | 69 | 9337 |
-| spring-jdk | 10419 | 4882 | 152 | 136 | 18 | 9372 |
+| rust | 114 | 108 | 3 | 29 | 53 | 9842 |
+| go | 120 | 117 | 5 | 4 | 9 | 9750 |
+| swift | 135 | 129 | 5 | 125 | 205 | 9352 |
+| quarkus-aot | 151 | 139 | 15 | 30 | 137 | 9423 |
+| dotnet-aot | 154 | 154 | 20 | 55 | 53 | 11616 |
+| ts-bun | 196 | 173 | 28 | 116 | 1 | 10088 |
+| spring-aot | 223 | 161 | 63 | 61 | 166 | 9372 |
+| ts-deno | 310 | 240 | 47 | 74 | 1 | 10088 |
+| dotnet | 539 | 467 | 27 | 98 | 11 | 11616 |
+| ts-node | 852 | 523 | 148 | 82 | 1 | 10088 |
+| elixir | 904 | 712 | 126 | 56 | 18 | 7545 |
+| python | 1160 | 718 | 126 | 61 | 6 | 6805 |
+| kotlin | 1708 | 833 | 105 | 149 | 49 | 9337 |
+| quarkus-jdk | 1835 | 826 | 100 | 136 | 20 | 9423 |
+| scala | 3028 | 1550 | 149 | 154 | 34 | 7562 |
+| spring-jdk | 4995 | 2341 | 170 | 136 | 14 | 9372 |
 
 ## K8s ohne Autoscaling
 
@@ -38,16 +50,22 @@ Gewichte: rps 35%, p99 25%, cpu_ms 20%, ram_peak 20%
 
 | Variante | Punkte |
 |---|--:|
-| rust | 97 |
-| dotnet | 58 |
-| go | 50 |
-| dotnet-aot | 46 |
-| ts-node | 41 |
-| spring-jdk | 31 |
-| ts-bun | 25 |
-| spring-aot | 11 |
-| python | 10 |
-| kotlin | 10 |
+| ts-bun | 91 |
+| rust | 84 |
+| dotnet | 69 |
+| quarkus-jdk | 66 |
+| ts-deno | 57 |
+| go | 55 |
+| dotnet-aot | 54 |
+| ts-node | 44 |
+| spring-jdk | 43 |
+| quarkus-aot | 30 |
+| scala | 27 |
+| swift | 26 |
+| elixir | 18 |
+| spring-aot | 14 |
+| python | 13 |
+| kotlin | 7 |
 
 ## K8s mit Autoscaling
 
@@ -55,16 +73,22 @@ Gewichte: start 25%, cpu_ms 25%, ram_peak 20%, rps 15%, first_rps 10%, image 5%
 
 | Variante | Punkte |
 |---|--:|
-| rust | 91 |
-| go | 68 |
-| dotnet-aot | 50 |
-| ts-bun | 47 |
-| dotnet | 40 |
-| ts-node | 29 |
-| spring-aot | 25 |
-| spring-jdk | 18 |
-| python | 12 |
-| kotlin | 10 |
+| rust | 86 |
+| ts-bun | 76 |
+| go | 73 |
+| dotnet-aot | 56 |
+| ts-deno | 50 |
+| dotnet | 47 |
+| quarkus-aot | 46 |
+| quarkus-jdk | 41 |
+| swift | 41 |
+| ts-node | 32 |
+| spring-aot | 28 |
+| spring-jdk | 26 |
+| scala | 17 |
+| elixir | 16 |
+| python | 14 |
+| kotlin | 7 |
 
 ## Serverless
 
@@ -72,15 +96,21 @@ Gewichte: cold 50%, ram_cold 20%, image 15%, cpu_ms 15%
 
 | Variante | Punkte |
 |---|--:|
-| rust | 87 |
-| go | 81 |
-| dotnet-aot | 48 |
-| ts-bun | 38 |
-| spring-aot | 30 |
-| dotnet | 23 |
-| ts-node | 14 |
-| spring-jdk | 7 |
-| python | 7 |
-| kotlin | 5 |
+| rust | 85 |
+| go | 82 |
+| swift | 56 |
+| dotnet-aot | 49 |
+| quarkus-aot | 48 |
+| ts-bun | 47 |
+| ts-deno | 31 |
+| spring-aot | 29 |
+| dotnet | 25 |
+| quarkus-jdk | 16 |
+| ts-node | 15 |
+| elixir | 11 |
+| spring-jdk | 10 |
+| python | 8 |
+| scala | 7 |
+| kotlin | 4 |
 
-**Achtung, Fehler unter Last (Werte nur eingeschraenkt vergleichbar):** ts-bun
+**Achtung, Fehler unter Last (Werte nur eingeschraenkt vergleichbar):** kotlin
