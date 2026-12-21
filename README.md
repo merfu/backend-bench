@@ -13,6 +13,14 @@ identische Ergebnisse. Ergebnisse samt Rating stehen in `results/RESULTS.md`.
 **Einordnung:** Ein einzelner Workload auf einem geteilten GitHub-Runner; wenige Prozent Unterschied sind Rauschen.
 Unter Last wird nur `/report` gemessen, die Module wirken auf Build, Start und Speicher.
 
+**Bekannte Besonderheiten**
+
+- `ts-bun` ruft die Upstream-API ueber `node:http` auf: Mit Buns `fetch` gingen unter Last die Ports aus (EADDRNOTAVAIL).
+- `spring-aot` braucht je Request deutlich mehr CPU als `spring-jdk`. Ein Teil liegt an Jackson 3, dessen MethodHandles im
+  Native Image langsam sind (oracle/graal#14445). Eine Gegenprobe mit Jackson 2 senkte die CPU-Zeit, schloss die Luecke
+  aber nicht. Der Rest ist ungeklaert. `spring-aot` laeuft mit GraalVM Community (Serial GC, ohne PGO).
+- Die Gewichte im Rating sind eine Setzung und stehen in `bench.py`.
+
 <!-- results:start -->
 ## Benchmark-Ergebnisse
 
