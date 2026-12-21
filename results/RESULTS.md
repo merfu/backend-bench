@@ -1,6 +1,6 @@
 # Benchmark-Ergebnisse
 
-3 Runden, je 5+20s Warmup und 20s Messung, 32 parallele Clients, Mock-Latenz 5ms, Service: 2 CPUs / 1 GiB, Host: 2 CPUs. Mediane.
+3 Runden, je 5+20s Warmup und 20s Messung, 32 parallele Clients, Mock-Latenz 5ms, Service: 2 CPUs / 1 GiB, Host: 4 CPUs. Mediane.
 
 ## Last (sortiert nach Req/s)
 

@@ -12,6 +12,12 @@ VARIANTS = {
     "spring-jdk": ("spring", "Dockerfile", (".java",)),
     "spring-aot": ("spring", "Dockerfile.aot", (".java",)),
     "kotlin": ("kotlin", "Dockerfile", (".kt",)),
+    "quarkus-jdk": ("quarkus", "Dockerfile", (".java",)),
+    "quarkus-aot": ("quarkus", "Dockerfile.aot", (".java",)),
+    "scala": ("scala", "Dockerfile", (".scala",)),
+    "ts-deno": ("typescript", "Dockerfile.deno", (".ts",)),
+    "elixir": ("elixir", "Dockerfile", (".ex", ".exs")),
+    "swift": ("swift", "Dockerfile", (".swift",)),
     "dotnet": ("dotnet", "Dockerfile", (".cs",)),
     "dotnet-aot": ("dotnet", "Dockerfile.aot", (".cs",)),
 }
@@ -174,7 +180,7 @@ def verify(name, ref):
 
 
 def loc(folder, suffixes):
-    skip = {"target", "bin", "obj", "node_modules", "build"}
+    skip = {"target", "bin", "obj", "node_modules", "build", "_build", "deps", ".build"}
     return sum(1 for p in pathlib.Path(folder).rglob("*") if p.suffix in suffixes and not skip & set(p.parts)
                for line in p.read_text().splitlines() if line.strip())
 

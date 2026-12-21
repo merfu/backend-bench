@@ -1,7 +1,8 @@
 # backend-bench
 
-Derselbe Backend-Service in 10 Varianten: Rust (axum), Go (net/http), Python (FastAPI), TypeScript (Hono auf Node und
-Bun), Java 25 mit Spring Boot 4 (`spring-jdk` auf der JVM, `spring-aot` als Spring AOT + GraalVM Native Image), Kotlin (Ktor), .NET 10 (JIT und Native AOT).
+Derselbe Backend-Service in 16 Varianten: Rust (axum), Go (net/http), Python (FastAPI), TypeScript (Hono auf Node und
+Bun), Java 25 mit Spring Boot 4 (`spring-jdk` auf der JVM, `spring-aot` als Spring AOT + GraalVM Native Image), Kotlin (Ktor), .NET 10 (JIT und Native AOT), Quarkus (`quarkus-jdk`, `quarkus-aot`), Scala (http4s), TypeScript auf Deno,
+Elixir (Bandit) und Swift (Hummingbird).
 
 - `GET /report`: 10 Seiten parallel von einer lokalen Mock-API laden (5000 Bestellungen) und auswerten.
 - `POST /m1..m50/quote`: generierte Fachmodule (`gen.py`), damit jede Codebasis rund 10k Zeilen hat.
@@ -15,7 +16,7 @@ Unter Last wird nur `/report` gemessen, die Module wirken auf Build, Start und S
 <!-- results:start -->
 ## Benchmark-Ergebnisse
 
-3 Runden, je 5+20s Warmup und 20s Messung, 32 parallele Clients, Mock-Latenz 5ms, Service: 2 CPUs / 1 GiB, Host: 2 CPUs. Mediane.
+3 Runden, je 5+20s Warmup und 20s Messung, 32 parallele Clients, Mock-Latenz 5ms, Service: 2 CPUs / 1 GiB, Host: 4 CPUs. Mediane.
 
 ### Last (sortiert nach Req/s)
 

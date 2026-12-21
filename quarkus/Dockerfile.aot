@@ -1,0 +1,10 @@
+FROM maven:3.9-eclipse-temurin-25 AS maven
+FROM quay.io/quarkus/ubi9-quarkus-mandrel-builder-image:jdk-25 AS build
+USER root
+COPY --from=maven /usr/share/maven /opt/maven
+WORKDIR /src
+COPY . .
+RUN /opt/maven/bin/mvn -q -B package -DskipTests -Dquarkus.native.enabled=true -Dquarkus.package.jar.enabled=false
+FROM quay.io/quarkus/ubi9-quarkus-micro-image:2.0
+COPY --from=build /src/target/bench-1.0-runner /app
+ENTRYPOINT ["/app"]

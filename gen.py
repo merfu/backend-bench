@@ -452,7 +452,190 @@ public static class M{i}
 """
 
 
-for d in ["rust/src/modules", "python/gen", "typescript/gen", "spring/src/main/java/bench/gen",
+def quarkus(i, rules):
+    base = java(i, rules)
+    body = base[base.index("    public record"):base.index("    @Service")]
+    inner = base[base.index("    public static class"):base.index("    private final")]
+    return f"""package bench.gen;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import java.util.List;
+
+@Path("/m{i}/quote")
+public class M{i} {{
+{body}    @ApplicationScoped
+{inner}    private final M{i}Service service;
+
+    M{i}(M{i}Service service) {{
+        this.service = service;
+    }}
+
+    @POST
+    public M{i}Quote quote(M{i}Request req) {{
+        return service.calculate(req);
+    }}
+}}
+"""
+
+
+def scala(i, rules):
+    fn = each(rules, """  private def rule{k}(amount: Long, qty: Long): Long =
+    if qty >= {a} && amount > {b} then
+      amount * {c} / 1000
+    else if amount % {d} == 0 then
+      {e}
+    else
+      {f}
+""")
+    calls = each(rules, "    adj += rule{k}(sub, qty)")
+    return f"""package bench.gen
+
+import cats.effect.IO
+import io.circe.Codec
+import org.http4s.HttpRoutes
+import org.http4s.circe.CirceEntityCodec.*
+import org.http4s.dsl.io.*
+
+object M{i}:
+  final case class Item(sku: String, qty: Long, price_cents: Long) derives Codec.AsObject
+
+  final case class Request(customer: String, items: List[Item]) derives Codec.AsObject
+
+  final case class Quote(
+      module: Int,
+      customer: String,
+      items: Int,
+      subtotal_cents: Long,
+      discount_cents: Long,
+      tax_cents: Long,
+      total_cents: Long
+  ) derives Codec.AsObject
+
+{fn}
+  private def calculate(req: Request): Quote =
+    val sub = req.items.map(i => i.qty * i.price_cents).sum
+    val qty = req.items.map(_.qty).sum
+    var adj = 0L
+{calls}
+    val discount = adj % (sub / 2 + 1)
+    val tax = (sub - discount) * 19 / 100
+    Quote({i}, req.customer, req.items.size, sub, discount, tax, sub - discount + tax)
+
+  val routes: HttpRoutes[IO] = HttpRoutes.of[IO] {{
+    case r @ POST -> Root / "m{i}" / "quote" =>
+      r.as[Request].flatMap(req => Ok(calculate(req)))
+  }}
+"""
+
+
+def elixir(i, rules):
+    fn = each(rules, """  defp rule{k}(amount, qty) do
+    cond do
+      qty >= {a} and amount > {b} -> div(amount * {c}, 1000)
+      rem(amount, {d}) == 0 -> {e}
+      true -> {f}
+    end
+  end
+""")
+    calls = each(rules, "    adj = adj + rule{k}(sub, qty)")
+    return f"""defmodule Bench.Gen.M{i}.Item do
+  defstruct [:sku, :qty, :price_cents]
+end
+
+defmodule Bench.Gen.M{i}.Quote do
+  @derive JSON.Encoder
+  defstruct [:module, :customer, :items, :subtotal_cents, :discount_cents, :tax_cents, :total_cents]
+end
+
+defmodule Bench.Gen.M{i} do
+  alias __MODULE__.Item
+  alias __MODULE__.Quote
+
+{fn}
+  def calculate(%{{"customer" => customer, "items" => raw}}) do
+    items = Enum.map(raw, fn i -> %Item{{sku: i["sku"], qty: i["qty"], price_cents: i["price_cents"]}} end)
+    sub = Enum.reduce(items, 0, fn i, acc -> acc + i.qty * i.price_cents end)
+    qty = Enum.reduce(items, 0, fn i, acc -> acc + i.qty end)
+    adj = 0
+{calls}
+    discount = rem(adj, div(sub, 2) + 1)
+    tax = div((sub - discount) * 19, 100)
+
+    %Quote{{
+      module: {i},
+      customer: customer,
+      items: length(items),
+      subtotal_cents: sub,
+      discount_cents: discount,
+      tax_cents: tax,
+      total_cents: sub - discount + tax
+    }}
+  end
+end
+"""
+
+
+def swift(i, rules):
+    fn = each(rules, """private func m{I}Rule{k}(_ amount: Int, _ qty: Int) -> Int {{
+    if qty >= {a} && amount > {b} {{
+        return amount * {c} / 1000
+    }}
+    if amount % {d} == 0 {{
+        return {e}
+    }}
+    return {f}
+}}
+""".replace("{I}", str(i)))
+    calls = each(rules, f"    adj += m{i}Rule{{k}}(sub, qty)")
+    return f"""import Hummingbird
+
+struct M{i}Item: Codable {{
+    let sku: String
+    let qty: Int
+    let price_cents: Int
+}}
+
+struct M{i}Request: Codable {{
+    let customer: String
+    let items: [M{i}Item]
+}}
+
+struct M{i}Quote: ResponseCodable {{
+    let module: Int
+    let customer: String
+    let items: Int
+    let subtotal_cents: Int
+    let discount_cents: Int
+    let tax_cents: Int
+    let total_cents: Int
+}}
+
+{fn}
+private func calculate(_ req: M{i}Request) -> M{i}Quote {{
+    let sub = req.items.reduce(0) {{ $0 + $1.qty * $1.price_cents }}
+    let qty = req.items.reduce(0) {{ $0 + $1.qty }}
+    var adj = 0
+{calls}
+    let discount = adj % (sub / 2 + 1)
+    let tax = (sub - discount) * 19 / 100
+    return M{i}Quote(
+        module: {i}, customer: req.customer, items: req.items.count, subtotal_cents: sub,
+        discount_cents: discount, tax_cents: tax, total_cents: sub - discount + tax)
+}}
+
+func registerM{i}(_ router: Router<BasicRequestContext>) {{
+    router.post("m{i}/quote") {{ request, context -> M{i}Quote in
+        calculate(try await request.decode(as: M{i}Request.self, context: context))
+    }}
+}}
+"""
+
+
+for d in ["quarkus/src/main/java/bench/gen", "scala/src/main/scala/bench/gen", "elixir/lib/gen",
+          "swift/Sources/bench/gen", "rust/src/modules", "python/gen", "typescript/gen", "spring/src/main/java/bench/gen",
           "kotlin/src/main/kotlin/bench/gen", "dotnet/Gen"]:
     shutil.rmtree(root / d, ignore_errors=True)
 ids = range(1, MODULES + 1)
@@ -465,6 +648,10 @@ for i in ids:
     out(f"spring/src/main/java/bench/gen/M{i}.java", java(i, r))
     out(f"kotlin/src/main/kotlin/bench/gen/M{i}.kt", kotlin(i, r))
     out(f"dotnet/Gen/M{i}.cs", csharp(i, r))
+    out(f"quarkus/src/main/java/bench/gen/M{i}.java", quarkus(i, r))
+    out(f"scala/src/main/scala/bench/gen/M{i}.scala", scala(i, r))
+    out(f"elixir/lib/gen/m{i}.ex", elixir(i, r))
+    out(f"swift/Sources/bench/gen/M{i}.swift", swift(i, r))
 
 out("go/gen_routes.go", 'package main\n\nimport "net/http"\n\nfunc registerModules() {\n'
     + "".join(f'\thttp.HandleFunc("POST /m{i}/quote", m{i}Handler)\n' for i in ids) + "}\n")
@@ -482,3 +669,9 @@ out("dotnet/Gen/Routes.cs", "using System.Text.Json.Serialization;\n\nnamespace 
     + "".join(f"[JsonSerializable(typeof({t}))]\n" for t in types)
     + "public partial class GenJson : JsonSerializerContext;\n\npublic static class Routes\n{\n    public static void Map(WebApplication app)\n    {\n"
     + "".join(f"        M{i}.Map(app);\n" for i in ids) + "    }\n}\n")
+out("scala/src/main/scala/bench/gen/Routes.scala", "package bench.gen\n\nimport cats.effect.IO\nimport cats.syntax.all.*\nimport org.http4s.HttpRoutes\n\nval moduleRoutes: HttpRoutes[IO] = List(\n"
+    + ",\n".join(f"  M{i}.routes" for i in ids) + "\n).reduce(_ <+> _)\n")
+out("elixir/lib/gen/routes.ex", "defmodule Bench.Gen.Routes do\n  def modules do\n    %{\n"
+    + ",\n".join(f'      "m{i}" => Bench.Gen.M{i}' for i in ids) + "\n    }\n  end\nend\n")
+out("swift/Sources/bench/gen/Routes.swift", "import Hummingbird\n\nfunc registerModules(_ router: Router<BasicRequestContext>) {\n"
+    + "".join(f"    registerM{i}(router)\n" for i in ids) + "}\n")
