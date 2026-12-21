@@ -182,7 +182,7 @@ def main():
                 if image not in stages:
                     sh("docker", "pull", "-q", image)
             t0 = time.perf_counter()
-            sh("docker", "build", "--no-cache", "-q", "-f", path, "-t", f"bench-{name}", folder)
+            sh("docker", "build", "--no-cache", "--progress=plain", "-f", path, "-t", f"bench-{name}", folder)
             build[name] = time.perf_counter() - t0
             size[name] = int(sh("docker", "image", "inspect", f"bench-{name}", "--format", "{{.Size}}")) / 1e6
             lines_of_code[name] = loc(folder, suffixes)
