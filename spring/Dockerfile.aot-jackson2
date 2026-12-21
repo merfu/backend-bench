@@ -1,0 +1,13 @@
+# Gegenprobe: gleicher Service, aber Jackson 2 statt Jackson 3 (MethodHandles sind im Native Image langsam)
+FROM maven:3.9-eclipse-temurin-25 AS maven
+FROM ghcr.io/graalvm/native-image-community:25 AS build
+COPY --from=maven /usr/share/maven /opt/maven
+WORKDIR /src
+COPY . .
+RUN sed -i 's|<dependencies>|<dependencies><dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-jackson2</artifactId></dependency>|' pom.xml \
+ && sed -i 's|RestClient.builder().baseUrl(upstream)|RestClient.builder().baseUrl(upstream).configureMessageConverters(c -> c.registerDefaults().withJsonConverter(new org.springframework.http.converter.json.MappingJackson2HttpMessageConverter()))|' src/main/java/bench/App.java \
+ && echo 'spring.http.converters.preferred-json-mapper=jackson2' >> src/main/resources/application.properties
+RUN /opt/maven/bin/mvn -q -B -Pnative native:compile -DskipTests
+FROM debian:bookworm-slim
+COPY --from=build /src/target/app /app
+ENTRYPOINT ["/app"]

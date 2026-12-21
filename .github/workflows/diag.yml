@@ -4,7 +4,7 @@ on:
     inputs:
       variants:
         description: Varianten, durch Komma getrennt
-        default: ts-bun,spring-jdk,spring-aot-gclog,spring-aot-xmn,spring-aot-g1
+        default: ts-bun,spring-aot-jackson2
 jobs:
   diag:
     runs-on: ubuntu-latest

@@ -41,8 +41,14 @@ function analyze(pages: Order[][]) {
   };
 }
 
+// Bun haelt je Prozess nur 64 ungenutzte Verbindungen vor; bei 160 parallelen Aufrufen gehen sonst die Ports aus.
+// Wie in den anderen Sprachen den Pool deshalb auf 400 setzen. Node und Deno brauchen das nicht.
+const bun = (globalThis as { Bun?: any }).Bun;
+const session = bun?.FetchSession ? new bun.FetchSession({ keepAlive: { maxIdleSockets: 400 } }) : null;
+const httpGet = (url: string): Promise<Response> => (session ? session.fetch(url) : fetch(url));
+
 async function fetchPage(page: number): Promise<Order[]> {
-  const res = await fetch(`${upstream}/orders?page=${page}`);
+  const res = await httpGet(`${upstream}/orders?page=${page}`);
   if (!res.ok) throw new Error(`upstream ${res.status}`);
   return ((await res.json()) as { orders: Order[] }).orders;
 }

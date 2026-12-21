@@ -23,9 +23,7 @@ VARIANTS = {
 }
 # Nur auf Anforderung (DIAG=...): Name -> (Basisvariante, Dockerfile, Argumente fuer den Container)
 EXPERIMENTS = {
-    "spring-aot-gclog": ("spring-aot", "Dockerfile.aot", ["-XX:+PrintGC"]),
-    "spring-aot-xmn": ("spring-aot", "Dockerfile.aot", ["-Xmn256m", "-XX:+PrintGC"]),
-    "spring-aot-g1": ("spring-aot", "Dockerfile.aot-g1", ["-XX:+PrintGC"]),
+    "spring-aot-jackson2": ("spring-aot", "Dockerfile.aot-jackson2", []),
 }
 DIAG = [n for n in os.getenv("DIAG", "").split(",") if n]
 RUN_ARGS = {}
