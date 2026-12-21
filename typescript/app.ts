@@ -1,3 +1,4 @@
+import http from "node:http";
 import { Hono } from "hono";
 import { registerModules } from "./gen/index.ts";
 
@@ -41,11 +42,21 @@ function analyze(pages: Order[][]) {
   };
 }
 
-// Bun haelt je Prozess nur 64 ungenutzte Verbindungen vor; bei 160 parallelen Aufrufen gehen sonst die Ports aus.
-// Wie in den anderen Sprachen den Pool deshalb auf 400 setzen. Node und Deno brauchen das nicht.
-const bun = (globalThis as { Bun?: any }).Bun;
-const session = bun?.FetchSession ? new bun.FetchSession({ keepAlive: { maxIdleSockets: 400 } }) : null;
-const httpGet = (url: string): Promise<Response> => (session ? session.fetch(url) : fetch(url));
+// Buns fetch verwendet Verbindungen unter dieser Last nicht zuverlaessig wieder (Ports gehen aus, HTTP 500).
+// Bun nutzt deshalb node:http mit Keep-Alive-Agent, Node und Deno das eingebaute fetch.
+const agent = new http.Agent({ keepAlive: true, maxSockets: 400, maxFreeSockets: 400 });
+const viaNodeHttp = (url: string): Promise<Response> =>
+  new Promise((resolve, reject) => {
+    http
+      .get(url, { agent }, (res) => {
+        const chunks: Buffer[] = [];
+        res.on("data", (c) => chunks.push(c));
+        res.on("end", () => resolve(new Response(Buffer.concat(chunks), { status: res.statusCode })));
+        res.on("error", reject);
+      })
+      .on("error", reject);
+  });
+const httpGet = "Bun" in globalThis ? viaNodeHttp : (url: string) => fetch(url);
 
 async function fetchPage(page: number): Promise<Order[]> {
   const res = await httpGet(`${upstream}/orders?page=${page}`);
