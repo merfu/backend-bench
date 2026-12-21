@@ -1,0 +1,29 @@
+name: benchmark
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ["results/**", "**.md"]
+permissions:
+  contents: write
+concurrency: benchmark
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 bench.py
+      - run: cat results/RESULTS.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results
+          path: results/
+      - name: Ergebnisse ins Repo schreiben
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results
+          git commit -m "Benchmark-Ergebnisse" || exit 0
+          git pull --rebase
+          git push
