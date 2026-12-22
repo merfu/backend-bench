@@ -3,8 +3,7 @@ package bench
 import bench.gen.modules
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
-import io.ktor.client.engine.cio.CIO
-import io.ktor.client.engine.cio.endpoint
+import io.ktor.client.engine.java.Java
 import io.ktor.client.request.get
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.install
@@ -67,11 +66,8 @@ fun analyze(pages: List<Page>): Report {
 
 fun main() {
     val upstream = System.getenv("UPSTREAM_URL") ?: "http://localhost:9000"
-    val client = HttpClient(CIO) {
-        engine {
-            maxConnectionsCount = 400
-            endpoint { maxConnectionsPerRoute = 400 }
-        }
+    val client = HttpClient(Java) {
+        engine { protocolVersion = java.net.http.HttpClient.Version.HTTP_1_1 }
         install(ClientJson) { json(Json { ignoreUnknownKeys = true }) }
     }
     embeddedServer(Netty, port = System.getenv("PORT")?.toInt() ?: 8080, host = "0.0.0.0") {
