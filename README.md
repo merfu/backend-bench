@@ -15,6 +15,8 @@ Unter Last wird nur `/report` gemessen, die Module wirken auf Build, Start und S
 
 **Bekannte Besonderheiten**
 
+- `kotlin`: Die Werte in der Tabelle unten (9366 Fehler) sind ungueltig. Unter Last gingen die Ports aus. Inzwischen nutzt
+  der Service den JDK-HttpClient statt Ktor CIO (Diagnoselauf ohne Fehler); ein voller Lauf dazu steht noch aus.
 - `ts-bun` ruft die Upstream-API ueber `node:http` auf: Mit Buns `fetch` gingen unter Last die Ports aus (EADDRNOTAVAIL).
 - `spring-aot` braucht je Request deutlich mehr CPU als `spring-jdk`. Ein Teil liegt an Jackson 3, dessen MethodHandles im
   Native Image langsam sind (oracle/graal#14445). Eine Gegenprobe mit Jackson 2 senkte die CPU-Zeit, schloss die Luecke
